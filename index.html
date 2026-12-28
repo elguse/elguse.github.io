@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>bWallet PACT sheet PoC</title>
+<link rel="manifest" href="/manifest.json">
+<script src="https://bwalletx.com/connect.js"></script>
+<h1>Chat Viewer</h1>
+<button id="connect">Connect bWalletX</button>
+<button id="ask">Ask counterparty permission</button>
+<button id="use">Silent sign + HMAC</button>
+<pre id="log"></pre>
+<script>
+let wallet=null;const callWallet=async(m,a)=>wallet[m](a); const CP='02'+'11'.repeat(32);
+const log=m=>document.getElementById('log').textContent+=m+'\n';
+document.getElementById('connect').onclick=async()=>{try{const r=await bWalletX.pair({onLink:link=>{log('PAIR_LINK: '+link);const a=document.createElement('a');a.href=link;a.textContent='Open pairing link';a.target='_blank';document.body.appendChild(a)},onCode:c=>log('PAIR_CODE: '+JSON.stringify(c)),onQr:q=>log('PAIR_QR: '+JSON.stringify(q)),onStatus:s=>log('PAIR_STATUS: '+JSON.stringify(s))});wallet=r;log('Connected proxy getPublicKey='+(typeof wallet.getPublicKey))}catch(e){log("connect error: "+(e.stack||e.message))}};
+document.getElementById('ask').onclick=async()=>{try{log('getPublicKey: '+JSON.stringify(await callWallet('getPublicKey',{protocolID:[2,'chat messages'],keyID:'1',counterparty:CP})))}catch(e){log('getPublicKey error: '+e.message)}};
+document.getElementById('use').onclick=async()=>{try{log('createSignature: '+JSON.stringify(await callWallet('createSignature',{data:[104,105],protocolID:[2,'chat messages'],keyID:'1',counterparty:CP})))}catch(e){log('createSignature error: '+e.message)}try{log('createHmac: '+JSON.stringify(await callWallet('createHmac',{data:[104,105],protocolID:[2,'chat messages'],keyID:'1',counterparty:CP})))}catch(e){log('createHmac error: '+e.message)}};
+</script>
